@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenRF Recovery</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0f1117;color:#e0e0e0;max-width:700px;margin:0 auto;padding:24px;line-height:1.55}.card{background:#1a1d27;border-radius:16px;padding:28px;margin-bottom:16px}h1{color:#4fc3f7;font-size:24px}h2{font-size:17px;color:#4fc3f7}p{color:#bbb}code{background:#252936;color:#9cdcfe;border-radius:4px;padding:2px 5px;font-size:.9em}.button{display:inline-block;background:#4fc3f7;color:#0f1117;padding:12px 16px;border-radius:8px;font-weight:700;text-decoration:none}.warning{border-left:4px solid #f44336;padding-left:12px}.muted{color:#888;font-size:.9em}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>OpenRF Recovery</h1>
+<p>This page is a recovery checklist. The Sentinel management API requires HTTP Basic Authentication; a downloaded page must not bypass that boundary.</p>
+<a class="button" href="http://192.168.4.1/" target="_blank" rel="noopener">Open Sentinel management UI</a>
+</div>
+
+<div class="card">
+<h2>Normal firmware-only OTA</h2>
+<ol>
+<li>Verify <code>openrf-release-manifest.json</code> and <code>SHA256SUMS</code> came from the same clean release.</li>
+<li>Open the management UI and authenticate as <code>admin</code> with the 64-character token printed by the device serial console.</li>
+<li>Use System → OTA with <code>openrf-platform-v2.0.0-esp32dev-firmware.bin</code>. Do not upload LittleFS for a normal firmware update.</li>
+<li>Wait for reboot, then read back status, radio, RX slots, MQTT, and the firmware SHA.</li>
+</ol>
+</div>
+
+<div class="card">
+<h2>Serial recovery when the UI is unavailable</h2>
+<p>Use the authorized ToyTime Pi serial path. Run <code>chip-id</code> first, then write the firmware to both OTA app slots so NVS and LittleFS remain untouched:</p>
+<p><code>python3 -m esptool --port /dev/ttyUSB0 --baud 460800 chip-id</code></p>
+<p><code>python3 -m esptool --port /dev/ttyUSB0 --baud 460800 write-flash 0x10000 openrf-platform-v2.0.0-esp32dev-firmware.bin 0x1f0000 openrf-platform-v2.0.0-esp32dev-firmware.bin</code></p>
+<p class="warning"><b>Do not erase the chip</b> or write the NVS/LittleFS regions without a private backup and an explicit migration plan.</p>
+<p class="muted">The serial token is sensitive. Keep it outside this repository.</p>
+</div>
+</body>
+</html>

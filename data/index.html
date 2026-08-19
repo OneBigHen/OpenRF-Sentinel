@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>OpenRF Platform</title>
+  <link rel="icon" href="/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar"><div class="topbar-content"><div class="brand"><img class="brand-logo" src="/logo.svg" alt="OpenRF Platform logo"><div><p class="eyebrow">OPEN SOURCE RF GATEWAY &amp; ANALYZER</p><h1>OpenRF Platform</h1></div></div><div class="topbar-status"><span id="uiVersion" class="version-chip">v1.2.0</span><span id="connectionBadge" class="badge badge-loading">Connecting</span></div></div></header>
+  <main class="container">
+    <nav class="tabs" aria-label="Main navigation">
+      <button class="tab-button active" data-page="dashboard" type="button">Dashboard</button>
+      <span class="tab-group-label">RF Transmit</span>
+      <button class="tab-button" data-page="learn" type="button">RF Learn</button>
+      <button class="tab-button" data-page="rflab" type="button">RF Lab</button>
+      <button class="tab-button" data-page="slots" type="button">RF Slots</button>
+      <span class="tab-group-label">RF Receive</span>
+      <button class="tab-button" data-page="rxslots" type="button">Security Sensors</button>
+      <button class="tab-button" data-page="analyzer" type="button">RF Analyzer</button>
+      <button class="tab-button" data-page="scan" type="button">Passive Discovery</button>
+      <span class="tab-group-label">System</span>
+      <button class="tab-button" data-page="settings" type="button">Settings</button>
+      <button class="tab-button" data-page="system" type="button">System</button>
+      <button class="tab-button" data-page="about" type="button">About</button>
+    </nav>
+
+    <section id="page-dashboard" class="page active">
+      <div class="page-heading"><div><p class="eyebrow">SYSTEM OVERVIEW</p><h2>Dashboard</h2></div><button id="refreshStatusButton" class="button button-secondary" type="button">Refresh</button></div>
+      <div class="status-grid">
+        <article class="card status-card"><span class="label">Status</span><strong id="status">Loading...</strong></article>
+        <article class="card status-card"><span class="label">Firmware</span><strong id="firmware">-</strong></article>
+        <article class="card status-card"><span class="label">IP address</span><strong id="ip">-</strong></article>
+        <article class="card status-card"><span class="label">WiFi mode</span><strong id="wifiMode">-</strong></article>
+        <article class="card status-card"><span class="label">Radio chip</span><strong id="radioChip">-</strong></article>
+        <article class="card status-card"><span class="label">Radio mode</span><strong id="radioMode">-</strong></article>
+        <article class="card status-card"><span class="label">Door monitoring</span><strong id="doorMonitoring">-</strong></article>
+        <article class="card status-card"><span class="label">RF profile</span><strong id="radioProfile">-</strong></article>
+        <article class="card status-card"><span class="label">RF operation</span><strong id="radioOperation">Idle</strong></article>
+        <article class="card status-card"><span class="label">Frequency</span><strong id="radioFrequency">-</strong></article>
+        <article class="card status-card"><span class="label">RSSI</span><strong id="radioRssi">-</strong></article>
+        <article class="card status-card"><span class="label">MQTT</span><strong id="mqttStatus">-</strong></article>
+        <article class="card status-card"><span class="label">Last RAW frame</span><strong id="rawPulseCount">Waiting...</strong></article>
+        <article class="card status-card"><span class="label">Frame duration</span><strong id="rawDuration">-</strong></article>
+        <article class="card status-card"><span class="label">Frame RSSI</span><strong id="rawRssi">-</strong></article>
+        <article class="card status-card"><span class="label">Free heap</span><strong id="freeHeap">-</strong></article>
+        <article class="card status-card"><span class="label">Heap fragmentation</span><strong id="heapFragmentation">-</strong></article>
+        <article class="card status-card"><span class="label">Uptime</span><strong id="uptime">-</strong></article>
+      </div>
+      <article class="card raw-card"><div class="raw-heading"><div><span class="label">LATEST CAPTURE</span><strong id="rawSequence">No signal received yet</strong></div><span id="rawAge" class="raw-age">-</span></div><pre id="rawPreview" class="raw-preview">Press a 433 MHz remote button near the receiver.</pre></article>
+    </section>
+
+    <section id="page-learn" class="page">
+      <div class="page-heading"><div><p class="eyebrow">RF TRANSMIT CAPTURE</p><h2>RF Learn</h2></div></div>
+      <article class="card learn-card">
+        <div class="learn-status-row"><div><span class="label">Learn state</span><strong id="learnState">IDLE</strong></div><span id="learnBadge" class="badge badge-loading">Idle</span></div>
+        <p id="learnMessage" class="learn-message">Capture a remote button for later transmission from an RF slot.</p>
+        <div class="button-row">
+          <button id="learnStartButton" class="button button-primary" type="button">Start RF Learn</button>
+          <button id="learnAcceptButton" class="button button-success" type="button" disabled>Accept to RAM</button>
+          <button id="learnSaveButton" class="button button-success" type="button" disabled>Save to Slot</button>
+          <button id="learnTestSendButton" class="button button-primary" type="button" disabled>Test Send</button>
+          <button id="learnDiscardButton" class="button button-danger" type="button" disabled>Discard</button>
+        </div>
+      </article>
+      <div class="status-grid learn-metrics">
+        <article class="card status-card"><span class="label">Pulse count</span><strong id="learnPulseCount">-</strong></article>
+        <article class="card status-card"><span class="label">Duration</span><strong id="learnDuration">-</strong></article>
+        <article class="card status-card"><span class="label">RSSI</span><strong id="learnRssi">-</strong></article>
+        <article class="card status-card"><span class="label">Noise floor</span><strong id="learnNoiseFloor">-</strong></article>
+        <article class="card status-card"><span class="label">Rejected</span><strong id="learnRejected">0</strong></article>
+        <article class="card status-card"><span class="label">Last reject</span><strong id="learnRejectReason">-</strong></article>
+      </div>
+      <article class="card raw-card"><div class="raw-heading"><div><span class="label">LEARN PREVIEW</span><strong id="learnPreviewTitle">No preview</strong></div></div><pre id="learnRawPreview" class="raw-preview">The captured signal will appear here before it is accepted.</pre></article>
+      <p class="notice">RF Learn records a signal for transmission. RX Slots are used separately for RF-to-Home Assistant control.</p>
+    </section>
+
+    <section id="page-rflab" class="page">
+      <div class="page-heading"><div><p class="eyebrow">BEGINNER RF WORKBENCH</p><h2>RF Lab</h2></div><span id="rfLabHomeBadge" class="badge badge-loading">Checking home profile</span></div>
+      <div class="rf-lab-grid">
+        <article class="card learn-card">
+          <span class="label">TEMPORARY RF SESSION</span>
+          <h3>Listen for a remote or appliance</h3>
+          <p class="learn-message">Choose a frequency that matches the device, then press one button once. OpenRF pauses 345 MHz door monitoring only for this short, visible window and returns automatically.</p>
+          <div class="form-section rf-lab-form">
+            <label class="field"><span>Frequency preset</span><select id="rfLabFrequency"><option value="315">315 MHz — common low-band remotes</option><option value="345">345 MHz — 2GIG home profile</option><option value="433.92" selected>433.92 MHz — fan / fireplace / RF accessories</option><option value="868.35">868.35 MHz — common European ISM devices</option><option value="915">915 MHz — common North American ISM devices</option></select></label>
+            <label class="field"><span>Capture time (seconds)</span><input id="rfLabDuration" type="number" min="1" max="60" value="30"></label>
+            <label class="field"><span>Friendly label</span><input id="rfLabLabel" type="text" maxlength="32" value="RF appliance capture" placeholder="Living room fireplace"></label>
+          </div>
+          <div class="button-row"><button id="rfLabStartButton" class="button button-primary" type="button">Start listening</button><button id="rfLabSaveButton" class="button button-secondary" type="button" disabled>Save preview to RF slot</button><button id="rfLabCancelButton" class="button button-danger" type="button" disabled>Cancel and return home</button></div>
+          <p id="rfLabMessage" class="learn-message">The radio normally stays on 345 MHz and watches your enrolled doors.</p>
+        </article>
+        <article class="card rf-lab-status">
+          <span class="label">SESSION STATUS</span>
+          <strong id="rfLabOperation">Idle</strong>
+          <div class="status-grid rf-lab-metrics">
+            <div><span class="label">Frequency</span><strong id="rfLabActiveFrequency">-</strong></div>
+            <div><span class="label">Time left</span><strong id="rfLabRemaining">-</strong></div>
+            <div><span class="label">Learn state</span><strong id="rfLabLearnState">IDLE</strong></div>
+            <div><span class="label">Preview</span><strong id="rfLabPreview">None</strong></div>
+          </div>
+          <div class="rf-lab-note"><strong>What this can and cannot do</strong><p>This CC1101 sees one narrow RF channel at a time. It gives you pulse timing, RSSI, and replayable raw evidence—not a wideband RTL-SDR waterfall or guaranteed support for IR, rolling-code, encrypted, or proprietary remotes.</p></div>
+        </article>
+      </div>
+    </section>
+
+    <section id="page-scan" class="page">
+      <div class="page-heading"><div><p class="eyebrow">RECEIVE-ONLY SIGNAL FINDER</p><h2>Passive Discovery</h2></div><span id="scanHomeBadge" class="badge badge-loading">Checking home profile</span></div>
+      <article class="card learn-card">
+        <div class="learn-status-row"><div><span class="label">What this does</span><strong>Step through a few useful channels</strong></div><span id="scanStateBadge" class="badge badge-loading">Idle</span></div>
+        <p id="scanMessage" class="learn-message">This is a short, receive-only CC1101 scan. It finds signal candidates; it does not identify every device or provide an RTL-SDR waterfall.</p>
+        <div class="scan-warning"><strong>Door monitoring safety</strong><p>OpenRF normally listens for your 345 MHz 2GIG doors. Each selected channel creates a visible, timed monitoring gap, then the firmware must verify the 345 MHz receiver before the scan can finish.</p></div>
+        <div class="scan-warning companion-link"><strong>Need a true wideband view?</strong><p>If you run the optional host SDR companion service (see <code>host/sdr_companion</code>), open its console at <code>http://&lt;companion-host&gt;:8787/</code> for RTL-SDR scans, normalized findings, and raw I/Q downloads. It is separate from this narrowband CC1101 receiver.</p></div>
+      </article>
+      <div class="rf-lab-grid">
+        <article class="card learn-card">
+          <span class="label">SCAN PLAN</span>
+          <div class="scan-frequency-grid">
+            <label class="scan-frequency-option"><input class="scan-frequency" type="checkbox" value="315" checked><span><strong>315 MHz</strong><small>Common low-band remotes</small></span></label>
+            <label class="scan-frequency-option"><input class="scan-frequency" type="checkbox" value="433.92" checked><span><strong>433.92 MHz</strong><small>Fans, fireplaces, accessories</small></span></label>
+            <label class="scan-frequency-option"><input class="scan-frequency" type="checkbox" value="868.35" checked><span><strong>868.35 MHz</strong><small>Common ISM devices</small></span></label>
+            <label class="scan-frequency-option"><input class="scan-frequency" type="checkbox" value="915" checked><span><strong>915 MHz</strong><small>Common North American ISM</small></span></label>
+            <label class="scan-frequency-option home-option"><input id="scanHomeFrequency" class="scan-frequency" type="checkbox" value="345"><span><strong>345 MHz</strong><small>Home profile — explicit opt-in</small></span></label>
+          </div>
+          <div class="form-section rf-lab-form">
+            <label class="field"><span>Dwell per channel</span><select id="scanDwell"><option value="1">1 second — quick check</option><option value="3" selected>3 seconds — beginner default</option><option value="5">5 seconds — more likely to catch repeats</option><option value="10">10 seconds — patient scan</option><option value="15">15 seconds — maximum dwell</option></select></label>
+            <label class="field"><span>Friendly label</span><input id="scanLabel" type="text" maxlength="32" value="Passive discovery scan" placeholder="Find my fireplace remote"></label>
+          </div>
+          <div class="button-row"><button id="scanStartButton" class="button button-primary" type="button">Start receive-only scan</button><button id="scanCancelButton" class="button button-danger" type="button" disabled>Cancel and return home</button><button id="scanRefreshButton" class="button button-secondary" type="button">Refresh results</button></div>
+        </article>
+        <article class="card rf-lab-status">
+          <span class="label">LIVE STATUS</span>
+          <strong id="scanOperation">Idle</strong>
+          <div class="status-grid rf-lab-metrics">
+            <div><span class="label">Channel</span><strong id="scanFrequency">-</strong></div>
+            <div><span class="label">Time left</span><strong id="scanRemaining">-</strong></div>
+            <div><span class="label">Completed</span><strong id="scanCompleted">0 / 0</strong></div>
+            <div><span class="label">Home receiver</span><strong id="scanHomeVerified">-</strong></div>
+          </div>
+          <div class="rf-lab-note"><strong>How to use a result</strong><p>When a channel says <em>candidate</em> or <em>unknown</em>, move to RF Lab to capture evidence, then deliberately save a named slot only if the device is yours and the behavior is understood.</p></div>
+        </article>
+      </div>
+      <div class="page-heading scan-results-heading"><div><p class="eyebrow">EVIDENCE SUMMARY</p><h3>What the receiver noticed</h3></div></div>
+      <div id="scanResults" class="scan-results-grid"><article class="card empty-state"><strong>No scan results yet</strong><p>Run a short scan, or use the host SDR companion for a true wideband view without pausing the door receiver.</p></article></div>
+    </section>
+
+    <section id="page-settings" class="page">
+      <div class="page-heading"><div><p class="eyebrow">DEVICE CONFIGURATION</p><h2>Settings</h2></div></div>
+      <form id="settingsForm" class="card form-card">
+        <div class="form-section"><h3>Device</h3><label class="field"><span>Hostname</span><input id="hostname" type="text" maxlength="32" value="OpenRF-Platform" required><small>1–32 characters.</small></label><label class="field"><span>Replay count</span><input id="replayCount" type="number" min="1" max="10" value="1" required><small>Number of transmissions when an RF slot is sent.</small></label></div><div class="form-section"><h3>WiFi client</h3><p>Optional. The setup access point is disabled automatically after a successful connection. It remains available only when WiFi is not configured or the connection fails.</p><label class="field"><span>WiFi SSID</span><input id="wifiSsid" type="text" maxlength="32"></label><label class="field"><span>WiFi password</span><input id="wifiPassword" type="password" maxlength="64" placeholder="Leave empty to keep saved password"><small id="wifiPasswordState">No WiFi password information loaded.</small></label></div>
+        <div class="form-section"><div class="toggle-row"><div><h3>MQTT</h3><p>Enable communication with MQTT and Home Assistant.</p></div><label class="switch"><input id="mqttEnabled" type="checkbox"><span class="switch-slider"></span></label></div><div id="mqttFields"><label class="field"><span>MQTT host</span><input id="mqttHost" type="text" maxlength="64"></label><label class="field"><span>MQTT port</span><input id="mqttPort" type="number" min="1" max="65535"></label><label class="field"><span>MQTT username</span><input id="mqttUser" type="text" maxlength="64"></label><label class="field"><span>MQTT password</span><input id="mqttPassword" type="password" maxlength="128" placeholder="Leave empty to keep saved password"><small id="passwordState">No password information loaded.</small></label><div class="toggle-row discovery-toggle"><div><h3>Home Assistant Auto Discovery</h3><p>Publish saved RF slots and diagnostic sensors automatically when MQTT connects.</p></div><label class="switch"><input id="homeAssistantDiscovery" type="checkbox" checked><span class="switch-slider"></span></label></div></div></div>
+        <div class="form-actions"><span id="saveMessage" class="form-message"></span><button id="saveButton" class="button button-primary" type="submit">Save settings</button></div>
+      </form>
+    </section>
+
+    <section id="page-slots" class="page">
+      <div class="page-heading"><div><p class="eyebrow">RAW RF MEMORY</p><h2>RF Slots</h2></div><button id="refreshSlotsButton" class="button button-secondary" type="button">Refresh</button></div>
+      <div class="card slot-summary"><strong id="slotUsage">Loading slots...</strong><span id="slotMessage" class="form-message"></span></div>
+      <div id="slotGrid" class="slot-grid"></div>
+    </section>
+
+
+    <section id="page-rxslots" class="page">
+      <div class="page-heading"><div><p class="eyebrow">345 MHZ SECURITY NETWORK</p><h2>Security Sensors</h2></div><button id="refreshRxSlotsButton" class="button button-secondary" type="button">Refresh</button></div>
+      <article class="card sensor-intro">
+        <div><span class="label">REGISTER YOUR 345 MHZ SENSORS</span><h3>Doors, intrusion bars, and perimeter contacts</h3><p>Register each sensor once. OpenRF keeps listening at 345 MHz, identifies the device by its fixed sensor code, and publishes a real Home Assistant entity for contact, alarm, tamper, battery, signal, and last-seen state.</p></div>
+        <div class="sensor-steps"><span><b>1</b>Name a slot</span><span><b>2</b>Capture one event</span><span><b>3</b>Use it in HA</span></div>
+      </article>
+      <div class="card slot-summary"><strong id="rxSlotUsage">Loading security sensors...</strong><span id="rxSlotMessage" class="form-message"></span></div>
+      <div id="rxSlotGrid" class="slot-grid"></div>
+      <p class="notice">Home Assistant discovery creates a separate device for every registered sensor. Door entities use the contact bit; intrusion bars also expose alarm and tamper entities. Repeated transmissions are de-duplicated by the sensor code.</p>
+    </section>
+
+
+    <section id="page-analyzer" class="page">
+      <div class="page-heading"><div><p class="eyebrow">LIVE RF DIAGNOSTICS</p><h2>RF Analyzer</h2></div><div class="button-row"><button id="copyAnalyzerButton" class="button button-secondary" type="button">Copy report</button><button id="refreshAnalyzerButton" class="button button-secondary" type="button">Refresh</button></div></div>
+      <article class="card learn-card">
+        <div class="learn-status-row"><div><span class="label">Latest RF event</span><strong id="analyzerSequence">Waiting for signal</strong></div><span id="analyzerBadge" class="badge badge-loading">Idle</span></div>
+        <p class="learn-message">Passive monitor: every captured RF candidate is analyzed without saving, transmitting, or triggering Home Assistant.</p>
+      </article>
+      <div class="status-grid learn-metrics">
+        <article class="card status-card"><span class="label">Frequency</span><strong id="analyzerFrequency">-</strong></article>
+        <article class="card status-card"><span class="label">RSSI</span><strong id="analyzerRssi">-</strong></article>
+        <article class="card status-card"><span class="label">Protocol</span><strong id="analyzerProtocol">-</strong></article>
+        <article class="card status-card"><span class="label">Encoding</span><strong id="analyzerEncoding">-</strong></article>
+        <article class="card status-card"><span class="label">Symbols / bits</span><strong id="analyzerBits">-</strong></article>
+        <article class="card status-card"><span class="label">Base pulse</span><strong id="analyzerBasePulse">-</strong></article>
+        <article class="card status-card"><span class="label">Frame count</span><strong id="analyzerFrameCount">-</strong></article>
+        <article class="card status-card"><span class="label">Quality</span><strong id="analyzerQuality">-</strong></article>
+        <article class="card status-card"><span class="label">Pulse count</span><strong id="analyzerPulseCount">-</strong></article>
+        <article class="card status-card"><span class="label">Duration</span><strong id="analyzerDuration">-</strong></article>
+        <article class="card status-card"><span class="label">Code</span><strong id="analyzerCode">-</strong></article>
+        <article class="card status-card"><span class="label">Pulse classes</span><strong id="analyzerClasses">-</strong></article>
+      </div>
+      <div class="analyzer-stat-grid">
+        <article class="card status-card"><span class="label">Candidates</span><strong id="analyzerCandidates">0</strong></article>
+        <article class="card status-card"><span class="label">Accepted</span><strong id="analyzerAccepted">0</strong></article>
+        <article class="card status-card"><span class="label">Rejected</span><strong id="analyzerRejected">0</strong></article>
+        <article class="card status-card"><span class="label">Decoded</span><strong id="analyzerDecoded">0</strong></article>
+        <article class="card status-card"><span class="label">Unknown</span><strong id="analyzerUnknown">0</strong></article>
+      </div>
+      <article class="card raw-card"><div class="raw-heading"><div><span class="label">SIGNAL REPORT / RAW EXPORT</span><strong id="analyzerDetailTitle">No frame analyzed yet</strong></div><span id="analyzerAge" class="raw-age">-</span></div><pre id="analyzerBitstream" class="raw-preview">Press a remote button near the CC1101 receiver.</pre></article>
+    </section>
+
+    <section id="page-system" class="page">
+      <div class="page-heading"><div><p class="eyebrow">MAINTENANCE</p><h2>System</h2></div></div>
+      <div class="system-grid">
+        <article class="card system-card">
+          <h3>Firmware update</h3>
+          <p>Upload the PlatformIO <code>firmware.bin</code>. Only the firmware partition is updated; LittleFS configuration and RF slots remain untouched.</p>
+          <label class="field"><span>Firmware file</span><input id="otaFile" type="file" accept=".bin,application/octet-stream"></label>
+          <div class="progress-track"><span id="otaProgress" class="progress-value"></span></div>
+          <span id="otaMessage" class="form-message"></span>
+          <button id="otaUploadButton" class="button button-primary" type="button">Install firmware</button>
+        </article>
+
+        <article class="card system-card">
+          <h3>Backup</h3>
+          <p>Download one backup containing the configuration and all saved TX slots. The file contains WiFi and MQTT credentials; store it securely.</p>
+          <a class="button button-secondary button-link" href="/api/system/backup" download>Download backup</a>
+        </article>
+
+        <article class="card system-card">
+          <h3>Restore backup</h3>
+          <p>Restoring replaces the current configuration and TX slots, then restarts the bridge. Only OpenRF <code>.orfbackup</code> files are accepted.</p>
+          <label class="field"><span>Backup file</span><input id="backupFile" type="file" accept=".orfbackup,application/octet-stream"></label>
+          <div class="progress-track"><span id="backupProgress" class="progress-value"></span></div>
+          <span id="backupMessage" class="form-message"></span>
+          <button id="backupRestoreButton" class="button button-danger" type="button">Restore backup</button>
+        </article>
+      </div>
+      <p class="notice">Do not disconnect power during firmware update or backup restore.</p>
+    </section>
+
+    <section id="page-about" class="page">
+      <div class="page-heading"><div><p class="eyebrow">PROJECT INFORMATION</p><h2>About</h2></div></div>
+      <article class="card about-card">
+        <div class="about-brand"><img class="about-logo" src="/logo.svg" alt="OpenRF Platform logo"><div><p class="eyebrow">OPEN SOURCE RF GATEWAY &amp; ANALYZER</p><h2>OpenRF Platform</h2></div></div>
+        <p>A compact RF gateway and analyzer for ESP8266 and CC1101 with precise RAW Learn/Replay, protocol-aware RX events, WebUI, REST API, MQTT, Home Assistant Discovery, OTA and backup/restore.</p>
+        <p class="legacy-note">Built for ESP8266 on purpose: to give the slightly dated but still capable boards sitting in drawers a useful second life.</p>
+        <div class="about-grid">
+          <div><span class="label">Created by</span><strong>Kocsis Krisztián</strong></div>
+          <div><span class="label">Architecture &amp; development support</span><strong>ChatGPT (OpenAI)</strong></div>
+          <div><span class="label">License</span><strong>MIT</strong></div>
+          <div><span class="label">UI status</span><strong>Stable v1.2.0</strong></div>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <div id="slotSaveModal" class="modal-backdrop" aria-hidden="true">
+    <section class="modal-card" role="dialog" aria-modal="true" aria-labelledby="slotSaveTitle">
+      <div class="modal-heading">
+        <div><p class="eyebrow">SAFE SLOT SAVE</p><h3 id="slotSaveTitle">Save learned signal</h3></div>
+      </div>
+      <label class="field"><span>Destination slot</span><select id="slotSaveSelect"></select></label>
+      <label class="field"><span>Slot name</span><input id="slotSaveName" type="text" maxlength="32"></label>
+      <p id="slotSaveWarning" class="slot-save-warning"></p>
+      <div class="modal-actions">
+        <button id="slotSaveCancel" class="button button-secondary" type="button">Cancel</button>
+        <button id="slotSaveConfirm" class="button button-success" type="button">Save to slot</button>
+      </div>
+    </section>
+  </div>
+  <script src="/app.js"></script>
+</body>
+</html>

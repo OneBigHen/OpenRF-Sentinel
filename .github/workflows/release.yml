@@ -1,0 +1,40 @@
+name: OpenRF release source gate
+
+on:
+  push:
+    tags: ["v*.*.*"]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+      - run: test "v$(cat VERSION)" = "$GITHUB_REF_NAME"
+      - run: python3 -m pip install --disable-pip-version-check platformio==6.1.19
+      - run: PYTHONPATH=host python3 -m unittest discover -s host/sdr_companion/tests -v
+      - run: tools/run_host_tests.sh
+      - run: python3 tools/check_web_auth_routes.py
+      - run: python3 tools/check_mqtt_contract.py
+      - run: python3 tools/validate_schemas.py
+      - run: python3 tools/release_check.py
+      - run: python3 tools/secret_scan.py
+      - run: node --check data/app.js
+      - run: node --check host/sdr_companion/static/app.js
+      - run: git diff --check
+      - run: python3 tools/test_reproducible_release.py
+      - run: python3 tools/release_artifacts.py --output-dir dist --skip-build
+      - uses: actions/upload-artifact@v7
+        with:
+          name: openrf-${{ github.ref_name }}
+          path: dist/

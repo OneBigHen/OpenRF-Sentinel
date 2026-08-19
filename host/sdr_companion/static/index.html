@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>OpenRF SDR Companion</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <div class="wrap topbar-inner">
+      <div>
+        <p class="eyebrow">TOYTIME · RECEIVE-ONLY RF LAB</p>
+        <h1>OpenRF SDR Companion</h1>
+        <p class="lede">A friendly signal finder for an optional RTL-SDR USB receiver.</p>
+      </div>
+      <div class="status-pill" id="serviceStatus">Connecting…</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="hero-grid" aria-label="Companion status">
+      <article class="card hero-card">
+        <p class="eyebrow">START HERE</p>
+        <h2>Find a signal without guessing</h2>
+        <p>Choose a few common channels, run a short passive scan, and inspect the evidence. A result is a clue—not an automatically trusted device.</p>
+        <div class="callout"><strong>Safety promise</strong><span>This console never transmits, replays, enrolls, fuzzes, or accepts arbitrary radio commands.</span></div>
+      </article>
+      <article class="card metrics-card">
+        <div><span>Selected backend</span><strong id="backendName">—</strong></div>
+        <div><span>USB SDR tool</span><strong id="rtlSdrState">—</strong></div>
+        <div><span>MQTT bridge</span><strong id="mqttState">—</strong></div>
+        <div><span>Last scan</span><strong id="lastScanState">—</strong></div>
+        <div><span>AI explanations</span><strong id="aiState">—</strong></div>
+      </article>
+    </section>
+
+    <section class="observatory-grid" aria-label="Trust domains and system health">
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">DOORS</p><h2>Sentinel trust domain</h2></div><span class="tag">Separate system</span></div>
+        <p class="muted">Explorer never owns door state. These labels show the current production evidence boundary, not live sensor readback.</p>
+        <div class="door-list">
+          <div class="door-row"><strong>Back Door</strong><span class="badge cancelled">Awaiting corpus</span></div>
+          <div class="door-row"><strong>Side Door</strong><span class="badge running">Provisional fixture</span></div>
+          <div class="door-row"><strong>Front Door</strong><span class="badge cancelled">Awaiting corpus</span></div>
+        </div>
+        <p class="hint">Authoritative 2GIG state remains on the ESP32 Sentinel and its trusted MQTT namespace.</p>
+      </article>
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">SYSTEM HEALTH</p><h2>Explorer status</h2></div><span class="tag">Receive-only</span></div>
+        <div class="health-list">
+          <div><span>Discovery scheduler</span><strong id="discoveryState">—</strong></div>
+          <div><span>Catalog observations</span><strong id="observationState">—</strong></div>
+          <div><span>Known devices</span><strong id="knownDeviceState">—</strong></div>
+        </div>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="interestingHeading">
+      <div class="card-heading"><div><p class="eyebrow">INTERESTING NOW</p><h2 id="interestingHeading">Signals worth a closer look</h2></div><span class="tag">Evidence, not identity</span></div>
+      <p class="muted">Unknown signals stay unknown until evidence supports a label. Scores explain why a signal is interesting; they do not authorize control.</p>
+      <div id="interestList" class="interest-list"><p class="empty">No catalog evidence yet.</p></div>
+      <div id="aiResult" class="ai-result" hidden></div>
+    </section>
+
+    <section class="card" aria-labelledby="knownHeading">
+      <div class="card-heading"><div><p class="eyebrow">KNOWN DEVICES</p><h2 id="knownHeading">Explicit operator confirmations</h2></div><span class="tag">Read-only here</span></div>
+      <p class="muted">Explorer can display catalog confirmations, but it cannot enroll a Sentinel device or change trusted security state.</p>
+      <div id="knownDevices" class="mini-list"><p class="empty">No explicitly confirmed Explorer devices.</p></div>
+    </section>
+
+    <section class="control-grid" aria-label="Receive-only controls">
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">PASSIVE DISCOVERY</p><h2>Scan common channels</h2></div><span class="tag">No transmit</span></div>
+        <p class="muted">The companion scans up to five curated frequencies. Start with the defaults; use a longer scan only when you are trying to catch a repeating remote.</p>
+        <form id="scanForm">
+          <fieldset>
+            <legend>Channels</legend>
+            <label class="check"><input class="scan-frequency" type="checkbox" value="315000000" checked><span><b>315 MHz</b><small>Common low-band remotes</small></span></label>
+            <label class="check"><input class="scan-frequency" type="checkbox" value="345000000" checked><span><b>345 MHz</b><small>2GIG home profile</small></span></label>
+            <label class="check"><input class="scan-frequency" type="checkbox" value="433920000" checked><span><b>433.92 MHz</b><small>Fans and accessories</small></span></label>
+            <label class="check"><input class="scan-frequency" type="checkbox" value="868300000" checked><span><b>868.3 MHz</b><small>Common ISM devices</small></span></label>
+            <label class="check"><input class="scan-frequency" type="checkbox" value="915000000" checked><span><b>915 MHz</b><small>North American ISM</small></span></label>
+          </fieldset>
+          <div class="form-row">
+            <label>Scan duration <select id="scanDuration"><option value="5">5 seconds</option><option value="10" selected>10 seconds</option><option value="30">30 seconds</option><option value="60">60 seconds</option></select></label>
+            <label>Label <input id="scanLabel" maxlength="48" value="Toytime passive discovery"></label>
+          </div>
+          <div class="actions"><button class="primary" type="submit" id="scanStart">Start passive scan</button><button class="danger" type="button" id="scanCancel" disabled>Cancel scan</button></div>
+        </form>
+      </article>
+
+      <article class="card">
+        <div class="card-heading"><div><p class="eyebrow">RAW I/Q</p><h2>Save a signal for later</h2></div><span class="tag">Offline analysis</span></div>
+        <p class="muted">A raw unsigned 8-bit I/Q file is useful in URH, GNU Radio, or SDR++. It is never replayed by this service.</p>
+        <form id="captureForm">
+          <label>Frequency <select id="captureFrequency"><option value="315000000">315 MHz</option><option value="345000000">345 MHz</option><option value="433920000" selected>433.92 MHz</option><option value="868300000">868.3 MHz</option><option value="915000000">915 MHz</option></select></label>
+          <div class="form-row">
+            <label>Duration <select id="captureDuration"><option value="1">1 second</option><option value="5" selected>5 seconds</option><option value="10">10 seconds</option><option value="20">20 seconds</option></select></label>
+            <label>Sample rate <select id="sampleRate"><option value="1024000" selected>1.024 Msps</option><option value="2048000">2.048 Msps</option><option value="2400000">2.4 Msps</option></select></label>
+          </div>
+          <div class="actions"><button class="primary" type="submit" id="captureStart">Capture I/Q</button><button class="danger" type="button" id="captureCancel" disabled>Cancel capture</button></div>
+        </form>
+        <p class="hint">If the dongle is missing, the session will fail clearly and the service will stay healthy.</p>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="findingsHeading">
+      <div class="card-heading"><div><p class="eyebrow">EVIDENCE WORKBENCH</p><h2 id="findingsHeading">Findings and saved sessions</h2></div><button class="secondary" type="button" id="refreshButton">Refresh</button></div>
+      <p class="muted">Select a scan to see normalized observations. Download JSONL evidence or raw I/Q only for devices and signals you are authorized to investigate.</p>
+      <div id="sessions" class="sessions"><p class="empty">No sessions yet.</p></div>
+      <div id="evidencePanel" class="evidence-panel" hidden>
+        <div class="card-heading"><h3 id="evidenceTitle">Evidence</h3><button class="secondary" type="button" id="closeEvidence">Close</button></div>
+        <div id="evidenceList"></div>
+      </div>
+    </section>
+
+    <section class="card guide">
+      <p class="eyebrow">WHAT HAPPENS NEXT</p>
+      <h2>Make a finding useful</h2>
+      <ol>
+        <li>Run a scan while pressing one button on your own remote once or twice.</li>
+        <li>Open the session evidence. A decoded record is a candidate, not a trusted HA event.</li>
+        <li>For an unknown signal, capture I/Q and inspect it offline in URH, GNU Radio, or SDR++.</li>
+        <li>Only after you understand a device should you learn a named transmit slot on OpenRF.</li>
+      </ol>
+      <p class="muted">OpenRF remains the narrowband, known-device controller and returns to 345 MHz door monitoring after temporary work.</p>
+    </section>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OpenRF Recovery Kit</title>
+<style>
+*{box-sizing:border-box}body{font-family:system-ui,sans-serif;background:#0f1117;color:#e0e0e0;max-width:700px;margin:0 auto;padding:24px;line-height:1.55}.card{background:#1a1d27;border-radius:16px;padding:28px;margin-bottom:16px}h1{color:#4fc3f7;font-size:24px}h2{font-size:17px;color:#4fc3f7}p{color:#bbb}a{color:#4fc3f7}code{background:#252936;color:#9cdcfe;border-radius:4px;padding:2px 5px;font-size:.9em}.warning{border-left:4px solid #f44336;padding-left:12px}
+</style>
+</head>
+<body>
+<div class="card">
+<h1>OpenRF Recovery Kit</h1>
+<p>Use the release manifest and checksums with the authenticated management UI or the authorized serial recovery path. Generated binary files are intentionally not committed to this repository.</p>
+<p><a href="flash.html">Open the recovery guide</a></p>
+</div>
+
+<div class="card">
+<h2>Release artifacts</h2>
+<p><code>openrf-platform-v2.0.0-esp32dev-firmware.bin</code> — firmware-only OTA or serial app-slot recovery</p>
+<p><code>openrf-platform-v2.0.0-littlefs.bin</code> — full filesystem migration only after a private backup</p>
+<p><code>openrf-release-manifest.json</code> and <code>SHA256SUMS</code> — source and checksum evidence</p>
+<p class="warning">Do not rename stale local binaries into these names or treat an ignored <code>serve/*.bin</code> file as a release artifact.</p>
+</div>
+
+<div class="card">
+<h2>Safe order</h2>
+<ol>
+<li>Preserve and hash the private Sentinel backup.</li>
+<li>Verify the exact release source SHA and artifact checksums.</li>
+<li>Use the authenticated built-in System → OTA page for firmware-only updates.</li>
+<li>If the UI is unavailable, use the authorized ToyTime Pi serial recovery guide.</li>
+<li>After reboot, confirm the 345 MHz <code>2gig_345</code> profile, CC1101 diagnostics, RX slots, MQTT, and firmware SHA before door tests.</li>
+</ol>
+</div>
+</body>
+</html>

@@ -1,0 +1,32 @@
+[Unit]
+Description=OpenRF receive-only SDR companion
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+User=openrf
+Group=openrf
+WorkingDirectory=/opt/openrf-esp32/host
+Environment=PYTHONPATH=/opt/openrf-esp32/host
+Environment=OPENRF_SDR_HOST=127.0.0.1
+Environment=OPENRF_SDR_PORT=8787
+Environment=OPENRF_SDR_PUBLIC_URL=
+Environment=OPENRF_SDR_DATA_DIR=/var/lib/openrf-sdr-companion
+EnvironmentFile=-/etc/openrf-sdr-companion.env
+ExecStart=/usr/bin/python3 -m sdr_companion
+Restart=on-failure
+RestartSec=3
+UMask=0077
+NoNewPrivileges=true
+PrivateTmp=true
+ProtectSystem=strict
+ProtectHome=true
+ReadWritePaths=/var/lib/openrf-sdr-companion
+RestrictAddressFamilies=AF_UNIX AF_INET AF_INET6
+
+# Give the service's user the host's read-only USB SDR device access according
+# to the host distribution's udev policy. Do not enable transmit-capable tools.
+
+[Install]
+WantedBy=multi-user.target

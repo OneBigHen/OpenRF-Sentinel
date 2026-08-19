@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenRF Trusted Security Observation",
+  "type": "object",
+  "required": ["schema_version", "source", "protocol", "device_id", "observed_at", "integrity_valid", "contact_state"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "source": {"type": "string"},
+    "protocol": {"const": "2gig"},
+    "device_id": {"type": "string", "minLength": 1},
+    "channel": {"type": ["integer", "null"]},
+    "status_byte": {"type": ["integer", "null"], "minimum": 0, "maximum": 255},
+    "contact_state": {"enum": ["open", "closed", "unknown"]},
+    "reed_state": {"enum": ["open", "closed", "unknown"]},
+    "alarm": {"type": ["boolean", "null"]},
+    "tamper": {"type": ["boolean", "null"]},
+    "battery_low": {"type": ["boolean", "null"]},
+    "heartbeat": {"type": ["boolean", "null"]},
+    "rssi_dbm": {"type": ["number", "null"]},
+    "integrity_valid": {"const": true},
+    "packet_count": {"type": "integer", "minimum": 1},
+    "observed_at": {"type": "string"},
+    "capture_fixture_id": {"type": ["string", "null"]}
+  },
+  "additionalProperties": true
+}

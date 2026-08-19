@@ -1,0 +1,43 @@
+name: OpenRF CI
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  host:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "20"
+      - run: PYTHONPATH=host python3 -m unittest discover -s host/sdr_companion/tests -v
+      - run: python3 -m py_compile host/sdr_companion/*.py host/sdr_companion/tests/test_*.py
+      - run: node --check host/sdr_companion/static/app.js
+      - run: tools/run_host_tests.sh
+      - run: python3 tools/check_runtime_guard_loop.py
+      - run: python3 tools/check_wifi_sta_boot.py
+      - run: python3 tools/check_web_auth_routes.py
+      - run: python3 tools/check_mqtt_contract.py
+      - run: python3 tools/validate_schemas.py
+      - run: python3 tools/release_check.py
+      - run: python3 tools/secret_scan.py
+      - run: git diff --check
+
+  firmware:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.11"
+      - run: python3 -m pip install --disable-pip-version-check platformio==6.1.19
+      - run: python3 tools/test_reproducible_release.py

@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "OpenRF Explorer Observation",
+  "type": "object",
+  "required": ["schema_version", "source", "observed_at", "frequency_hz", "classification"],
+  "properties": {
+    "schema_version": {"const": 1},
+    "source": {"type": "string"},
+    "observed_at": {"type": "string"},
+    "frequency_hz": {"type": "integer", "minimum": 1},
+    "classification": {"enum": ["known", "candidate", "unknown", "noise", "rejected"]},
+    "decoder": {"type": ["string", "null"]},
+    "protocol": {"type": ["string", "null"]},
+    "model": {"type": ["string", "null"]},
+    "device_id": {"type": ["string", "null"]},
+    "rssi_dbm": {"type": ["number", "null"]},
+    "bandwidth_hz": {"type": ["number", "null"]},
+    "fingerprint": {"type": ["string", "null"]},
+    "evidence_ids": {"type": "array", "items": {"type": "string"}},
+    "interest_score": {"type": ["number", "null"], "minimum": 0, "maximum": 100},
+    "interest_reasons": {"type": "array", "items": {"type": "string"}}
+  },
+  "additionalProperties": true
+}
